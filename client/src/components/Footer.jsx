@@ -67,7 +67,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-slate-800 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-slate-500">
-          <p>© {new Date().getFullYear()} EquipRent. All rights reserved.</p>
+          <p>© 2026 EquipRent. All rights reserved.</p>
           <p>Built for reliable equipment rentals.</p>
         </div>
       </div>
