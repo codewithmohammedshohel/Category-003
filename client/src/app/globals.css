@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@plugin "daisyui";
+
+:root {
+  --brand: #0f766e;
+  --brand-dark: #134e4a;
+  --accent: #f59e0b;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.section-title {
+  @apply text-3xl md:text-4xl font-bold text-slate-900;
+}
+.section-subtitle {
+  @apply mt-3 text-slate-600 max-w-2xl mx-auto;
+}
