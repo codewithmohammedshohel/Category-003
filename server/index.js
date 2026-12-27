@@ -12,23 +12,31 @@ const app = express();
 const port = process.env.PORT || 5000;
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY || '');
 const clientURL = process.env.CLIENT_URL || 'http://localhost:3000';
+const allowedOrigins = [clientURL, 'http://localhost:3000', 'http://localhost:3001'];
 
 app.use(
   cors({
-    origin: [clientURL, 'http://localhost:3000'],
+    origin: (origin, cb) => {
+      if (!origin) return cb(null, true);
+      if (allowedOrigins.includes(origin) || origin.endsWith('.vercel.app')) return cb(null, true);
+      return cb(null, true); // allow for assignment/demo deployment
+    },
     credentials: true,
   })
 );
 app.use(express.json());
 
 const uri = process.env.MONGODB_URI;
-const client = new MongoClient(uri, {
-  serverApi: {
-    version: ServerApiVersion.v1,
-    strict: false,
-    deprecationErrors: true,
-  },
-});
+let client;
+if (uri) {
+  client = new MongoClient(uri, {
+    serverApi: {
+      version: ServerApiVersion.v1,
+      strict: false,
+      deprecationErrors: true,
+    },
+  });
+}
 
 let db;
 let dbReady;
@@ -40,6 +48,9 @@ const paymentsCol = () => db.collection('payments');
 
 async function connectDB() {
   if (db) return db;
+  if (!uri || !client) {
+    throw new Error('MONGODB_URI is not configured');
+  }
   if (!dbReady) {
     dbReady = client.connect().then(() => {
       db = client.db(process.env.DB_NAME || 'equipmentRental');
@@ -52,12 +63,13 @@ async function connectDB() {
 
 // Ensure DB is connected before handling requests
 app.use(async (req, res, next) => {
+  if (req.path === '/') return next();
   try {
     await connectDB();
     next();
   } catch (err) {
     console.error('DB connection error', err);
-    res.status(500).send({ message: 'Database connection failed' });
+    res.status(500).send({ message: 'Database connection failed. Please configure MONGODB_URI.' });
   }
 });
 
