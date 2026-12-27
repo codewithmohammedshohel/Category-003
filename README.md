@@ -3,8 +3,8 @@
 EquipRent is a full-stack equipment rental marketplace where owners can list equipment, customers can browse and book items, and admins can manage users, listings, and rentals. Payments are handled securely with Stripe.
 
 ## Live URL
-- Client: (add your deployed client URL)
-- Server: (add your deployed server URL)
+- Client: https://equipment-rental-client-flame.vercel.app
+- Server: https://equipment-rental-server-black.vercel.app
 
 ## Purpose
 To provide a transparent and secure platform for renting equipment for construction, photography, transport, agriculture, electronics, and events.
