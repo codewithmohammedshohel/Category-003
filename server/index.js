@@ -144,8 +144,12 @@ const signToken = (user) =>
 async function run() {
   try {
     // await client.connect(); // optional for serverless; connect on demand
-    db = client.db(process.env.DB_NAME || 'equipmentRental');
-    console.log('MongoDB client configured');
+    if (client) {
+      db = client.db(process.env.DB_NAME || 'equipmentRental');
+      console.log('MongoDB client configured');
+    } else {
+      console.log('MONGODB_URI not configured - API routes will fail until it is set');
+    }
 
     // ---------- Root ----------
     app.get('/', (req, res) => {
