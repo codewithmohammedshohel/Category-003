@@ -10,7 +10,11 @@ dotenv.config();
 
 const app = express();
 const port = process.env.PORT || 5000;
-const stripe = Stripe(process.env.STRIPE_SECRET_KEY || '');
+const getStripe = () => {
+  const key = process.env.STRIPE_SECRET_KEY;
+  if (!key) return null;
+  return new Stripe(key);
+};
 const clientURL = process.env.CLIENT_URL || 'http://localhost:3000';
 const allowedOrigins = [clientURL, 'http://localhost:3000', 'http://localhost:3001'];
 
@@ -518,6 +522,8 @@ async function run() {
     // create stripe checkout session
     app.post('/api/create-checkout-session', verifyToken, verifyRenter, async (req, res) => {
       try {
+        const stripe = getStripe();
+        if (!stripe) return res.status(500).send({ message: 'Stripe is not configured on the server' });
         const { equipmentId, startDate, endDate, quantity, contactNumber, deliveryAddress, notes } = req.body;
         const equipment = await equipmentCol().findOne({ _id: new ObjectId(equipmentId) });
         if (!equipment) return res.status(404).send({ message: 'Equipment not found' });
@@ -588,6 +594,8 @@ async function run() {
           return res.send({ message: 'Payment already confirmed', payment: existingPayment, booking });
         }
 
+        const stripe = getStripe();
+        if (!stripe) return res.status(500).send({ message: 'Stripe is not configured on the server' });
         const session = await stripe.checkout.sessions.retrieve(sessionId);
         if (session.payment_status !== 'paid') {
           return res.status(400).send({ message: 'Payment not completed' });
