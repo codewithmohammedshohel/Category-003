@@ -841,6 +841,16 @@ async function run() {
       });
     });
 
+    // ---------- Indexes for query performance ----------
+    await Promise.all([
+      equipmentCol().createIndex({ status: 1, category: 1, price: 1 }),
+      equipmentCol().createIndex({ ownerEmail: 1, createdAt: -1 }),
+      bookingsCol().createIndex({ customerEmail: 1, createdAt: -1 }),
+      bookingsCol().createIndex({ ownerEmail: 1, createdAt: -1 }),
+      favoritesCol().createIndex({ userEmail: 1, createdAt: -1 }),
+      paymentsCol().createIndex({ sessionId: 1 }, { unique: true, sparse: true }),
+    ]);
+
     // ---------- 404 & error handlers ----------
     app.use((req, res) => {
       res.status(404).send({ message: `Route not found: ${req.method} ${req.originalUrl}` });
