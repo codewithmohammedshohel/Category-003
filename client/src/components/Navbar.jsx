@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useState } from "react";
 import { FaTools } from "react-icons/fa";
+import ThemeToggle from "./ThemeToggle";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -77,6 +78,7 @@ export default function Navbar() {
                   </div>
                   <span className="text-sm text-slate-700 max-w-[120px] truncate">{user.name}</span>
                 </div>
+                <ThemeToggle />
                 <button
                   onClick={logout}
                   className="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
