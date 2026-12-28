@@ -60,8 +60,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-slate-400">
               <li>Dhaka, Bangladesh</li>
               <li>support@equiprent.com</li>
-              <li>+880 1700-000000</li>
-              <li className="pt-2 text-slate-500">Available Sat - Thu, 9AM - 6PM</li>
+              <li>Available Sat - Thu, 9AM - 6PM</li>
             </ul>
           </div>
         </div>
