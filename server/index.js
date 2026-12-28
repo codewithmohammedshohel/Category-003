@@ -664,8 +664,14 @@ async function run() {
     // ---------- Bookings queries ----------
     // customer: my rentals
     app.get('/api/bookings/my', verifyToken, verifyRenter, async (req, res) => {
-      const items = await bookingsCol().find({ customerEmail: req.user.email }).sort({ createdAt: -1 }).toArray();
-      res.send(items);
+      const page = Math.max(1, parseInt(req.query.page) || 1);
+      const limit = Math.max(1, parseInt(req.query.limit) || 0);
+      const query = { customerEmail: req.user.email };
+      const total = await bookingsCol().countDocuments(query);
+      let cursor = bookingsCol().find(query).sort({ createdAt: -1 });
+      if (limit > 0) cursor = cursor.skip((page - 1) * limit).limit(limit);
+      const items = await cursor.toArray();
+      res.send({ items, total, page, limit });
     });
 
     // owner: rentals for my equipment
