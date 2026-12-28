@@ -13,17 +13,25 @@ const links = [
 
 function MyRentals() {
   const [items, setItems] = useState([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const limit = 5;
 
-  useEffect(() => {
-    api.get("/api/bookings/my")
-      .then((res) => {
-        const data = res.data;
-        setItems(Array.isArray(data) ? data : (data?.items || []));
-      })
-      .catch(() => setItems([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const load = async (p = page) => {
+    setLoading(true);
+    try {
+      const res = await api.get(`/api/bookings/my?page=${p}&limit=${limit}`);
+      setItems(Array.isArray(res.data) ? res.data : (res.data?.items || []));
+      setTotal(res.data?.total ?? res.data?.length ?? 0);
+    } catch {
+      setItems([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => { load(); }, [page]);
 
   return (
     <DashboardShell title="Customer Dashboard" links={links}>
@@ -71,6 +79,23 @@ function MyRentals() {
             </table>
           </div>
         )}
+        <div className="flex items-center justify-between mt-4">
+          <button
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="px-4 py-2 rounded-lg border border-slate-300 text-sm disabled:opacity-50 hover:bg-slate-50"
+          >
+            Previous
+          </button>
+          <span className="text-sm text-slate-600">Page {page} of {Math.max(1, Math.ceil(total / limit))}</span>
+          <button
+            disabled={page * limit >= total}
+            onClick={() => setPage((p) => p + 1)}
+            className="px-4 py-2 rounded-lg border border-slate-300 text-sm disabled:opacity-50 hover:bg-slate-50"
+          >
+            Next
+          </button>
+        </div>
       </div>
     </DashboardShell>
   );
