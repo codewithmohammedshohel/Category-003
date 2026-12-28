@@ -156,6 +156,10 @@ async function run() {
       res.send({ status: 'ok', message: 'Equipment Rental Platform API is running' });
     });
 
+    app.get('/health', (req, res) => {
+      res.send({ status: 'ok', uptime: process.uptime() });
+    });
+
     // ---------- Auth ----------
     app.post('/api/auth/register', async (req, res) => {
       try {
