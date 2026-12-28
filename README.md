@@ -12,14 +12,14 @@ To provide a transparent and secure platform for renting equipment for construct
 ## Key Features
 - Email/password authentication with JWT and Google sign-in
 - Role-based access control (Customer, Owner, Admin) with protected routes and API middleware
-- Public home page with featured equipment, categories, reviews, and Framer Motion animations
+- Home page with banner, featured equipment, categories, reviews, "How It Works", Popular/Recently Added sections, and Framer Motion animations
 - All Equipment page with server-side search, filters, sorting, and pagination
-- Equipment details page with favorites and booking flow
-- Stripe Checkout payment integration with payment confirmation and booking/payment records
-- Customer dashboard: My Rentals, Favorites, Profile
+- Equipment details page with favorites, booking modal, and Stripe Checkout payment flow (plus Stripe webhook endpoint)
+- Customer dashboard: My Rentals (paginated), Favorites, Profile
 - Owner dashboard: Add Equipment, My Equipment, My Equipment Rentals, Profile
-- Admin dashboard: user role management, equipment approval/rejection, all rentals, analytics summary
-- Responsive UI with loading and error pages
+- Admin dashboard: All Users, All Equipment, All Rentals, analytics summary, recharts charts (admin: monthly bookings/revenue; owner: monthly earnings)
+- Automated booking status updates (cron endpoint + local node-cron scheduler)
+- Theme toggle (dark/light, persisted in localStorage)
 
 ## Tech Stack
 - **Client:** Next.js (App Router), React, Tailwind CSS, DaisyUI, Framer Motion, Firebase Auth (Google), Axios, SweetAlert2, React Icons
