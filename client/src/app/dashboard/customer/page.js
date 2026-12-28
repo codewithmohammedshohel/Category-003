@@ -17,7 +17,10 @@ function MyRentals() {
 
   useEffect(() => {
     api.get("/api/bookings/my")
-      .then((res) => setItems(res.data || []))
+      .then((res) => {
+        const data = res.data;
+        setItems(Array.isArray(data) ? data : (data?.items || []));
+      })
       .catch(() => setItems([]))
       .finally(() => setLoading(false));
   }, []);
