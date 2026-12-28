@@ -371,6 +371,26 @@ async function run() {
       res.send(items);
     });
 
+    // popular equipment (most booked)
+    app.get('/api/equipment/popular', async (req, res) => {
+      const top = await bookingsCol()
+        .aggregate([{ $group: { _id: '$equipmentId', count: { $sum: 1 } } }, { $sort: { count: -1 } }, { $limit: 6 }])
+        .toArray();
+      const ids = top.map((t) => { try { return new ObjectId(t._id); } catch { return null; } }).filter(Boolean);
+      let items = ids.length ? await equipmentCol().find({ _id: { $in: ids }, status: 'approved' }).toArray() : [];
+      if (items.length < 4) {
+        const fallback = await equipmentCol().find({ status: 'approved', _id: { $nin: ids } }).sort({ createdAt: -1 }).limit(4 - items.length).toArray();
+        items = [...items, ...fallback];
+      }
+      res.send(items);
+    });
+
+    // recently added equipment
+    app.get('/api/equipment/recent', async (req, res) => {
+      const items = await equipmentCol().find({ status: 'approved' }).sort({ createdAt: -1 }).limit(6).toArray();
+      res.send(items);
+    });
+
     // single equipment (public for viewing; details page is private on client)
     app.get('/api/equipment/:id', async (req, res) => {
       try {
@@ -684,6 +704,26 @@ async function run() {
     app.get('/api/bookings', verifyToken, verifyAdmin, async (req, res) => {
       const items = await bookingsCol().find({}).sort({ createdAt: -1 }).toArray();
       res.send(items);
+    });
+
+    // ---------- Automated booking status update ----------
+    const updateExpiredBookings = async () => {
+      const now = new Date();
+      const result = await bookingsCol().updateMany(
+        { endDate: { $lt: now.toISOString().slice(0, 10) }, bookingStatus: { $nin: ['completed', 'cancelled'] } },
+        { $set: { bookingStatus: 'completed' } }
+      );
+      return result.modifiedCount;
+    };
+
+    app.get('/api/cron/update-bookings', async (req, res) => {
+      try {
+        const modified = await updateExpiredBookings();
+        res.send({ message: 'Booking status update finished', modified });
+      } catch (err) {
+        console.error(err);
+        res.status(500).send({ message: 'Booking status update failed' });
+      }
     });
 
     // ---------- Analytics ----------
