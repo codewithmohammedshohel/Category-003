@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import api from "@/lib/api";
 import PrivateRoute from "@/components/PrivateRoute";
 import DashboardShell from "@/components/DashboardShell";
+import AnalyticsChart from "@/components/AnalyticsChart";
 
 const links = [
   { href: "/dashboard/admin", label: "All Users" },
@@ -63,7 +64,16 @@ function AdminUsers() {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6">
+      <AnalyticsChart
+        title="Monthly Bookings & Revenue"
+        data={analytics?.monthlyBookings || []}
+        primaryKey="count"
+        primaryLabel="Bookings"
+        secondaryKey="revenue"
+        secondaryLabel="Revenue ($)"
+      />
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 mt-6">
         <h2 className="text-xl font-semibold text-slate-900 mb-4">All Users</h2>
         {loading ? (
           <div className="py-10 flex justify-center"><span className="loading loading-spinner loading-md text-teal-700"></span></div>

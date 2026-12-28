@@ -5,6 +5,7 @@ import Swal from "sweetalert2";
 import api from "@/lib/api";
 import PrivateRoute from "@/components/PrivateRoute";
 import DashboardShell from "@/components/DashboardShell";
+import AnalyticsChart from "@/components/AnalyticsChart";
 
 const links = [
   { href: "/dashboard/owner", label: "My Equipment" },
@@ -15,13 +16,18 @@ const links = [
 
 function MyEquipment() {
   const [items, setItems] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
     setLoading(true);
     try {
-      const res = await api.get("/api/my-equipment");
+      const [res, aRes] = await Promise.all([
+        api.get("/api/my-equipment"),
+        api.get("/api/owner/analytics").catch(() => ({ data: null })),
+      ]);
       setItems(res.data || []);
+      setAnalytics(aRes.data || null);
     } catch {
       setItems([]);
     } finally {
@@ -74,7 +80,31 @@ function MyEquipment() {
 
   return (
     <DashboardShell title="Owner Dashboard" links={links}>
-      <div className="bg-white rounded-2xl border border-slate-200 p-6">
+      {analytics && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          {[
+            { label: "Listed Equipment", value: analytics.totalListedEquipment },
+            { label: "Completed Rentals", value: analytics.completedRentals },
+            { label: "Total Earnings", value: `$${Number(analytics.totalEarnings).toFixed(2)}` },
+          ].map((s) => (
+            <div key={s.label} className="bg-white rounded-xl border border-slate-200 p-4">
+              <p className="text-xs text-slate-500 uppercase tracking-wide">{s.label}</p>
+              <p className="text-2xl font-bold text-slate-900 mt-1">{s.value}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <AnalyticsChart
+        title="Monthly Earnings"
+        data={analytics?.monthlyEarnings || []}
+        primaryKey="earnings"
+        primaryLabel="Earnings ($)"
+        secondaryKey="count"
+        secondaryLabel="Payments"
+      />
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 mt-6">
         <h2 className="text-xl font-semibold text-slate-900 mb-4">My Equipment</h2>
         {loading ? (
           <div className="py-10 flex justify-center"><span className="loading loading-spinner loading-md text-teal-700"></span></div>
