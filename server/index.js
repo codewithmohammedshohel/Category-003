@@ -5,6 +5,7 @@ const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const Stripe = require('stripe');
+const nodemailer = require('nodemailer');
 
 dotenv.config();
 
@@ -14,6 +15,31 @@ const getStripe = () => {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) return null;
   return new Stripe(key);
+};
+
+const getMailer = () => {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER) return null;
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: false,
+    auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+  });
+};
+
+const sendBookingEmail = async ({ to, subject, text }) => {
+  const mailer = getMailer();
+  if (!mailer || !to) return;
+  try {
+    await mailer.sendMail({
+      from: process.env.SMTP_FROM || process.env.SMTP_USER,
+      to,
+      subject,
+      text,
+    });
+  } catch (err) {
+    console.error('Email send failed:', err.message);
+  }
 };
 const clientURL = process.env.CLIENT_URL || 'http://localhost:3000';
 const allowedOrigins = [clientURL, 'http://localhost:3000', 'http://localhost:3001'];
@@ -674,6 +700,19 @@ async function run() {
           createdAt: new Date(),
         };
         await paymentsCol().insertOne(paymentDoc);
+
+        await Promise.all([
+          sendBookingEmail({
+            to: m.customerEmail,
+            subject: `Booking confirmed: ${m.equipmentName}`,
+            text: `Your booking for ${m.equipmentName} is confirmed.\nDates: ${m.startDate} to ${m.endDate}\nAmount: $${Number(m.total).toFixed(2)}\nPayment status: paid`,
+          }),
+          sendBookingEmail({
+            to: m.ownerEmail,
+            subject: `New rental booking: ${m.equipmentName}`,
+            text: `Your equipment "${m.equipmentName}" was booked by ${m.customerName} (${m.customerEmail}).\nDates: ${m.startDate} to ${m.endDate}\nAmount: $${Number(m.total).toFixed(2)}`,
+          }),
+        ]);
 
         res.send({ message: 'Payment confirmed', bookingId: bookingResult.insertedId, payment: paymentDoc });
       } catch (err) {
