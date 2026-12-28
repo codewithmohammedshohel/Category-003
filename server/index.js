@@ -28,6 +28,7 @@ app.use(
     credentials: true,
   })
 );
+app.use('/api/payments/webhook', express.raw({ type: 'application/json' }));
 app.use(express.json());
 
 const uri = process.env.MONGODB_URI;
@@ -678,6 +679,30 @@ async function run() {
       } catch (err) {
         console.error(err);
         res.status(500).send({ message: 'Failed to confirm payment', error: err.message });
+      }
+    });
+
+    // Stripe webhook for payment_intent.succeeded
+    app.post('/api/payments/webhook', async (req, res) => {
+      try {
+        const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+        const sig = req.headers['stripe-signature'];
+        const stripe = getStripe();
+        if (!stripe || !webhookSecret || !sig) {
+          return res.status(400).send({ message: 'Webhook not configured' });
+        }
+        const event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+        if (event.type === 'payment_intent.succeeded') {
+          const intent = event.data.object;
+          await paymentsCol().updateOne(
+            { transactionId: intent.id },
+            { $set: { paymentStatus: 'paid', webhookConfirmedAt: new Date() } }
+          );
+        }
+        res.send({ received: true });
+      } catch (err) {
+        console.error('Webhook error', err.message);
+        res.status(400).send({ message: `Webhook error: ${err.message}` });
       }
     });
 
