@@ -800,8 +800,23 @@ async function run() {
       });
     });
 
+    // ---------- 404 & error handlers ----------
+    app.use((req, res) => {
+      res.status(404).send({ message: `Route not found: ${req.method} ${req.originalUrl}` });
+    });
+
+    app.use((err, req, res, next) => {
+      console.error(err);
+      res.status(500).send({ message: 'Internal server error' });
+    });
+
     // ---------- Start ----------
     if (process.env.NODE_ENV !== 'production') {
+      const cron = require('node-cron');
+      cron.schedule('0 0 * * *', async () => {
+        const modified = await updateExpiredBookings();
+        console.log(`Cron: updated ${modified} expired bookings`);
+      });
       app.listen(port, () => {
         console.log(`Server running on port ${port}`);
       });
