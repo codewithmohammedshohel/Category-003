@@ -731,6 +731,22 @@ async function run() {
       res.send(items);
     });
 
+    // admin/owner: update booking status
+    app.patch('/api/bookings/:id/status', verifyToken, verifyOwnerOrAdmin, async (req, res) => {
+      const { id } = req.params;
+      const { bookingStatus } = req.body;
+      if (!['confirmed', 'completed', 'cancelled'].includes(bookingStatus)) {
+        return res.status(400).send({ message: 'Invalid booking status' });
+      }
+      const existing = await bookingsCol().findOne({ _id: new ObjectId(id) });
+      if (!existing) return res.status(404).send({ message: 'Booking not found' });
+      if (req.dbUser.role === 'owner' && existing.ownerEmail !== req.user.email) {
+        return res.status(403).send({ message: 'Forbidden access' });
+      }
+      const result = await bookingsCol().updateOne({ _id: new ObjectId(id) }, { $set: { bookingStatus } });
+      res.send(result);
+    });
+
     // ---------- Automated booking status update ----------
     const updateExpiredBookings = async () => {
       const now = new Date();
