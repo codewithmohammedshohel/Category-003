@@ -7,6 +7,58 @@ import { FaHardHat, FaCamera, FaTruck, FaTractor, FaPlug, FaCalendarAlt, FaShiel
 import api from "@/lib/api";
 import EquipmentCard from "@/components/EquipmentCard";
 
+function PopularRecently() {
+  const [popular, setPopular] = useState([]);
+  const [recent, setRecent] = useState([]);
+
+  useEffect(() => {
+    Promise.all([
+      api.get("/api/equipment/popular").catch(() => ({ data: [] })),
+      api.get("/api/equipment/recent").catch(() => ({ data: [] })),
+    ]).then(([p, r]) => {
+      setPopular(p.data || []);
+      setRecent(r.data || []);
+    });
+  }, []);
+
+  if (popular.length === 0 && recent.length === 0) return null;
+
+  return (
+    <section className="py-20 bg-slate-50">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp} className="text-center mb-12">
+          <h2 className="section-title">Popular Equipment & Recently Added</h2>
+          <p className="section-subtitle">Top-rated by renters, plus the latest approved listings.</p>
+        </motion.div>
+        {popular.length > 0 && (
+          <>
+            <h3 className="text-2xl font-bold text-slate-900 mb-6 text-center">Popular Equipment</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {popular.map((item, i) => (
+                <motion.div key={item._id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.06 }}>
+                  <EquipmentCard item={item} />
+                </motion.div>
+              ))}
+            </div>
+          </>
+        )}
+        {recent.length > 0 && (
+          <>
+            <h3 className="text-2xl font-bold text-slate-900 mb-6 mt-14 text-center">Recently Added</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {recent.map((item, i) => (
+                <motion.div key={item._id} initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4, delay: i * 0.06 }}>
+                  <EquipmentCard item={item} />
+                </motion.div>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 const categories = [
   { name: "Construction Equipment", icon: FaHardHat, color: "bg-amber-50 text-amber-700", desc: "Excavators, mixers, scaffolding and more." },
   { name: "Photography Equipment", icon: FaCamera, color: "bg-sky-50 text-sky-700", desc: "Cameras, lenses, lighting and studio gear." },
